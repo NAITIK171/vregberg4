@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - DORAEMON</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <!-- Lottie Player script -->
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+    <style>
+        :root {
+            --primary: #E0FFFF;
+            --primary-light: #F0FFFF;
+            --primary-dark: #00CED1;
+            --secondary: #00CED1;
+            --white: #FFFFFF;
+            --light-bg: #F8FAFA;
+            --text-dark: #333333;
+            --text-light: #666666;
+        }
+
+        body {
+            font-family: 'El Messiri', sans-serif;
+            background: linear-gradient(135deg, var(--light-bg), var(--white));
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            color: var(--text-dark);
+        }
+
+        /* Container for the Lottie animation */
+        #animationContainer {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--white);
+            z-index: 50;
+        }
+
+        .login-container {
+            background: var(--white);
+            backdrop-filter: blur(8px);
+            border-radius: 16px;
+            box-shadow: 0 10px 20px rgba(0, 206, 209, 0.15);
+            padding: 2rem;
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+            z-index: 2;
+            border: 1px solid var(--primary-light);
+            /* Initially hidden */
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .login-container.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .login-container:hover {
+            box-shadow: 0 12px 25px rgba(0, 206, 209, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            transform: scale(0.9);
+            opacity: 0;
+        }
+
+        .logo-img {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary);
+            box-shadow: 0 8px 15px rgba(0, 206, 209, 0.2);
+            margin: 0 auto;
+            transition: all 0.3s ease;
+        }
+
+        .logo-img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0, 206, 209, 0.3);
+        }
+
+        .title {
+            color: var(--primary-dark);
+            font-weight: 700;
+            font-size: 1.7rem;
+            margin-top: 0.8rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .last-key {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+
+        .error-message {
+            color: #D32F2F;
+            text-align: center;
+            margin-top: 0.8rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transform: scale(0.95);
+            opacity: 0;
+            padding: 8px;
+            border-radius: 6px;
+            background-color: rgba(211, 47, 47, 0.05);
+            border-left: 3px solid #D32F2F;
+        }
+
+        .success-message {
+            color: #28a745;
+            text-align: center;
+            margin-top: 0.8rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transform: scale(0.95);
+            opacity: 0;
+            padding: 8px;
+            border-radius: 6px;
+            background-color: rgba(40, 167, 69, 0.05);
+            border-left: 3px solid #28a745;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 1.2rem;
+            transform: translateX(-20px);
+            opacity: 0;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-dark);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 18px 12px 45px;
+            border-radius: 10px;
+            border: 1px solid var(--primary-light);
+            background-color: var(--white);
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary-dark);
+            box-shadow: 0 0 0 3px rgba(0, 206, 209, 0.15);
+        }
+
+        .input-field:focus + .input-icon {
+            transform: translateY(-50%) scale(1.1);
+            color: var(--secondary);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: var(--white);
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            transform: translateY(20px);
+            opacity: 0;
+            box-shadow: 0 5px 15px rgba(0, 206, 209, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: all 0.5s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 206, 209, 0.3);
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .copy-btn {
+            background: var(--primary-light);
+            border: none;
+            color: var(--primary-dark);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 10px 18px;
+            border-radius: 8px;
+            margin-top: 0.8rem;
+            transform: translateY(20px);
+            opacity: 0;
+            box-shadow: 0 3px 10px rgba(0, 206, 209, 0.1);
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-dark);
+            color: var(--white);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 206, 209, 0.2);
+        }
+
+        .copy-animation {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            left: -100%;
+            top: 0;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn.copied .copy-animation {
+            left: 0;
+        }
+
+        .loading-message {
+            color: var(--primary-dark);
+            text-align: center;
+            margin-top: 0.8rem;
+            font-weight: 500;
+            display: none;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 1.5rem;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            background: linear-gradient(to bottom right, var(--primary), var(--secondary));
+            box-shadow: 0 3px 10px rgba(0, 206, 209, 0.2);
+        }
+
+        .social-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 206, 209, 0.3);
+        }
+
+        .floating-element {
+            position: absolute;
+            background-color: var(--primary-light);
+            border-radius: 50%;
+            z-index: 1;
+            filter: blur(1px);
+            opacity: 0.5;
+        }
+
+        .star {
+            position: absolute;
+            background-color: var(--white);
+            border-radius: 50%;
+            z-index: 1;
+            animation: twinkle var(--duration) infinite ease-in-out;
+            opacity: 0;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(3deg); }
+        }
+
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary-dark);
+            opacity: 0;
+            z-index: 10;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 1.5rem;
+            }
+            
+            .logo-img {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .title {
+                font-size: 1.4rem;
+            }
+            
+            .last-key, .error-message, .success-message {
+                font-size: 0.8rem;
+            }
+            
+            .input-field {
+                padding: 10px 15px 10px 40px;
+                font-size: 0.9rem;
+            }
+            
+            .submit-btn, .copy-btn {
+                padding: 12px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Lottie Animation Player -->
+    <div id="animationContainer">
+        <lottie-player
+            id="lottieAnimation"
+            src="https://lottie.host/80b74079-22a3-4881-8b01-1e07873551d6/u5jK2eAARF.json"
+            background="transparent"
+            speed="1"
+            style="width: 400px; height: 400px;"
+            autoplay>
+        </lottie-player>
+    </div>
+
+    <!-- Background Elements -->
+    <div class="floating-element" style="width: 150px; height: 150px; top: 15%; left: 10%; background: radial-gradient(circle, var(--primary-light), transparent 70%);"></div>
+    <div class="floating-element" style="width: 100px; height: 100px; bottom: 20%; right: 12%; background: radial-gradient(circle, var(--primary-light), transparent 70%);"></div>
+    <div class="floating-element" style="width: 80px; height: 80px; top: 35%; right: 18%; background: radial-gradient(circle, var(--primary-light), transparent 70%);"></div>
+    <div class="floating-element" style="width: 120px; height: 120px; bottom: 30%; left: 15%; background: radial-gradient(circle, var(--primary-light), transparent 70%);"></div>
+
+    <div id="stars-container"></div>
+    <div id="confetti-container"></div>
+
+    <!-- Login Form -->
+    <div class="login-container" id="loginContainer">
+        <div class="logo-container">
+            <img src="https://ik.imagekit.io/7dlwyuejel/IMG_20250429_120600.jpg?updatedAt=1749099878978" alt="DORAEMON Logo" class="logo-img">
+            <h1 class="title">DORAEMON</h1>
+            <div class="error-message" id="error"></div>
+            <div class="success-message" id="success"></div>
+        </div>
+
+        <div class="input-group" id="inputGroup">
+            <i class="fas fa-key input-icon"></i>
+            <input type="text" id="accessKey" placeholder="Enter License Key" required class="input-field">
+        </div>
+
+        <div class="loading-message" id="loading">Loading...</div>
+
+        <button class="submit-btn" id="submitBtn" onclick="handleLogin()">
+            <i class="fas fa-sign-in-alt mr-2"></i> Login
+        </button>
+
+        <div class="text-center mt-4">
+            <button class="copy-btn" id="copyBtn" onclick="copyDeviceId()">
+                <span class="copy-animation"></span>
+                <i class="fas fa-copy mr-2"></i> 
+                <span id="copyText">Copy Device ID</span>
+            </button>
+        </div>
+
+        <div class="text-center mt-4">
+            <button class="copy-btn" id="getKeyBtn" onclick="getKey()">
+                <i class="fas fa-key mr-2"></i> Get Access Key
+            </button>
+        </div>
+
+        <div class="social-links" id="socialLinks">
+            <a href="https://instagram.com/devslorito" target="_blank" class="social-link" title="Instagram">
+                <i class="fab fa-instagram"></i>
+            </a>
+            <a href="https://t.me/+f67R9UkcM682Y2I1" target="_blank" class="social-link" title="Telegram">
+                <i class="fab fa-telegram"></i>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // --- UTILITY FUNCTIONS ---
+        function getDeviceId() {
+            let id = localStorage.getItem("device_id");
+            if (!id) {
+                id = crypto.randomUUID ? crypto.randomUUID() : 'id-' + Math.random().toString(36).substr(2, 9) + '-' + Date.now();
+                localStorage.setItem("device_id", id);
+            }
+            return id;
+        }
+
+        function resetForm() {
+            document.getElementById("accessKey").value = "";
+            document.getElementById("error").innerText = "";
+            document.getElementById("success").innerText = "";
+            document.getElementById("loading").style.display = "none";
+            gsap.to('#error', { opacity: 0, duration: 0.3 });
+            gsap.to('#success', { opacity: 0, duration: 0.3 });
+        }
+
+        function populateLicenseInput() {
+            const storedKey = localStorage.getItem('last_key');
+            if (storedKey) {
+                document.getElementById('accessKey').value = storedKey;
+            }
+        }
+
+        // --- LOGIN AND KEY HANDLING ---
+        window.handleLogin = async function () {
+            const key = document.getElementById("accessKey").value.trim();
+            const errorDiv = document.getElementById("error");
+            const successDiv = document.getElementById("success");
+            const loadingDiv = document.getElementById("loading");
+
+            gsap.to([errorDiv, successDiv], { opacity: 0, scale: 0.95, duration: 0.3 });
+            loadingDiv.style.display = "block";
+
+            if (!key) {
+                loadingDiv.style.display = "none";
+                errorDiv.innerText = "PLEASE ENTER ACCESS KEY.";
+                gsap.to(errorDiv, { scale: 1, opacity: 1, duration: 0.5, ease: 'elastic.out(1, 0.6)' });
+                setTimeout(resetForm, 2000);
+                return;
+            }
+
+            // Simulate key validation
+            const validKey = "TEST123";
+            loadingDiv.style.display = "none";
+
+            if (key !== validKey) {
+                errorDiv.innerText = "INVALID ACCESS KEY.";
+                gsap.to(errorDiv, { scale: 1, opacity: 1, duration: 0.5, ease: 'elastic.out(1, 0.6)' });
+                setTimeout(resetForm, 2000);
+                return;
+            }
+
+            successDiv.innerText = "LOGIN SUCCESSFUL!";
+            gsap.to(successDiv, { scale: 1, opacity: 1, duration: 0.5, ease: 'elastic.out(1, 0.6)' });
+            localStorage.setItem('last_key', key);
+            setTimeout(() => {
+                window.location.href = "https://freeprojectbydora.netlify.app/";
+            }, 1500);
+        };
+
+        window.getKey = function () {
+            const message = encodeURIComponent("HELLO @AM_OWNER, I NEED AN ACCESS KEY.");
+            window.open(`https://t.me/AM_OWNER?text=${message}`, '_blank');
+        };
+
+        window.copyDeviceId = function () {
+            const deviceId = getDeviceId();
+            navigator.clipboard.writeText(deviceId).then(() => {
+                const copyBtn = document.getElementById('copyBtn');
+                const copyText = document.getElementById('copyText');
+                
+                createConfetti();
+                animateConfetti();
+                
+                copyBtn.classList.add('copied');
+                copyText.innerHTML = 'Copied!';
+                
+                gsap.to(copyBtn, {
+                    scale: 1.08, duration: 0.15, yoyo: true, repeat: 1, ease: 'power2.inOut',
+                    onComplete: () => setTimeout(() => {
+                        copyBtn.classList.remove('copied');
+                        copyText.innerHTML = 'Copy Device ID';
+                    }, 1200)
+                });
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+                alert('Copy failed. Device ID: ' + deviceId);
+            });
+        }
+        
+        // --- ANIMATION & VISUALS ---
+        function createStars() {
+            const container = document.getElementById('stars-container');
+            for (let i = 0; i < 40; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 2 + 1;
+                star.style.cssText = `
+                    width: ${size}px; height: ${size}px;
+                    left: ${Math.random() * 100}%; top: ${Math.random() * 100}%;
+                    --duration: ${Math.random() * 4 + 2}s;
+                    animation-delay: ${Math.random() * 4}s;
+                `;
+                container.appendChild(star);
+            }
+        }
+
+        function createConfetti() {
+            const container = document.getElementById('confetti-container');
+            for (let i = 0; i < 80; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.cssText = `
+                    left: ${Math.random() * window.innerWidth}px;
+                    background-color: hsl(${Math.random() * 180 + 180}, 80%, 70%);
+                    transform: rotate(${Math.random() * 360}deg);
+                `;
+                container.appendChild(confetti);
+            }
+        }
+
+        function animateConfetti() {
+            gsap.to('.confetti', {
+                y: window.innerHeight + 80,
+                x: '+=random(-75, 75)',
+                rotation: '+=random(0, 360)',
+                opacity: 1,
+                duration: 'random(1.5, 2.5)',
+                stagger: 0.015,
+                ease: 'power1.out',
+                onComplete: function() { this.targets()[0].remove(); }
+            });
+        }
+
+        function showLoginForm() {
+            const loginContainer = document.getElementById('loginContainer');
+            loginContainer.classList.add('visible');
+
+            // Animate the form elements into view
+            const tl = gsap.timeline();
+            tl.to('.logo-container', { scale: 1, opacity: 1, duration: 0.6, ease: 'elastic.out(1, 0.6)' }, 0.1)
+              .to('#inputGroup', { x: 0, opacity: 1, duration: 0.5, ease: 'power2.out' }, 0.2)
+              .to('#submitBtn', { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out' }, 0.3)
+              .to('.copy-btn', { y: 0, opacity: 1, duration: 0.5, stagger: 0.1, ease: 'power2.out' }, 0.4)
+              .to('#socialLinks', { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out' }, 0.5)
+              .to('.social-link', { y: -8, duration: 0.4, stagger: 0.08, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+        }
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const lottiePlayer = document.getElementById('lottieAnimation');
+            const animationContainer = document.getElementById('animationContainer');
+            
+            // Listen for the Lottie animation to complete
+            lottiePlayer.addEventListener('complete', () => {
+                // Fade out the animation container
+                gsap.to(animationContainer, {
+                    opacity: 0,
+                    duration: 0.5,
+                    onComplete: () => {
+                        animationContainer.style.display = 'none';
+                        // Show the login form
+                        showLoginForm();
+                    }
+                });
+            });
+
+            // Setup background visuals and input fields
+            createStars();
+            populateLicenseInput();
+
+            // Animate background elements
+            gsap.to('.floating-element', {
+                y: 15, rotation: 3, duration: 4,
+                repeat: -1, yoyo: true, ease: 'sine.inOut', stagger: 0.2
+            });
+
+            // Input focus animations
+            const licenseInput = document.getElementById('accessKey');
+            licenseInput.addEventListener('focus', () => gsap.to('.input-icon', { scale: 1.1, duration: 0.25, ease: 'back.out' }));
+            licenseInput.addEventListener('blur', () => gsap.to('.input-icon', { scale: 1, duration: 0.25, ease: 'back.out' }));
+
+            // Button hover animations
+            const allButtons = document.querySelectorAll('.submit-btn, .copy-btn');
+            allButtons.forEach(btn => {
+                btn.addEventListener('mouseenter', () => gsap.to(btn, { y: -2, duration: 0.25, ease: 'power2.out' }));
+                btn.addEventListener('mouseleave', () => gsap.to(btn, { y: 0, duration: 0.25, ease: 'power2.out' }));
+            });
+        });
+    </script>
+</body>
+</html>
